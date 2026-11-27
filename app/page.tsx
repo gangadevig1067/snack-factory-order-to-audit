@@ -157,9 +157,9 @@ export default function App() {
         )}
         {role === 'OWNER' && (
           <div className="grid md:grid-cols-3 gap-4">
-            <div className="bg-white p-4 rounded border"><div className="text-xs text-slate-500">Cost / Packet</div><div className="text-2xl font-bold text-emerald-700">Rs.{data.runs?.costPerPacket || '30.00'}</div></div>
+            <div className="bg-white p-4 rounded border"><div className="text-xs text-slate-500">Cost / Packet</div><div className="text-2xl font-bold text-emerald-700">Rs.{data.runs[0]?.costPerPacket || '30.00'}</div></div>
             <div className="bg-white p-4 rounded border"><div className="text-xs text-slate-500">Receivables</div><div className="text-2xl font-bold text-amber-700">Rs.{dueTotal}</div></div>
-            <div className="bg-white p-4 rounded border"><div className="text-xs text-slate-500">Variance Alert</div><div className="text-sm font-bold text-red-700">{data.runs?.notes || 'None'}</div></div>
+            <div className="bg-white p-4 rounded border"><div className="text-xs text-slate-500">Variance Alert</div><div className="text-sm font-bold text-red-700">{data.runs[0]?.notes || 'None'}</div></div>
           </div>
         )}
       </main>
