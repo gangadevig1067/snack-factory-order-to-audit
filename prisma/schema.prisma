@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id       String @id @default(cuid())
+  name     String
+  email    String @unique
+  password String
+  role     String
+}
+
+model Customer {
+  id      String       @id @default(cuid())
+  name    String
+  type    String
+  state   String
+  gstin   String
+  orders  SalesOrder[]
+}
+
+model Item {
+  id           String        @id @default(cuid())
+  sku          String        @unique
+  name         String
+  category     String
+  unit         String
+  sellingPrice Decimal?
+  hsnCode      String?
+  gstRate      Decimal       @default(5.0)
+  bomAsParent  BOMItem[]     @relation("ParentProduct")
+  bomAsChild   BOMItem[]     @relation("ComponentItem")
+  ledger       StockLedger[]
+}
+
+model BOMItem {
+  id          String  @id @default(cuid())
+  productId   String
+  componentId String
+  standardQty Decimal
+  batchYield  Int
+  product     Item    @relation("ParentProduct", fields: [productId], references: [id])
+  component   Item    @relation("ComponentItem", fields: [componentId], references: [id])
+}
+
+model StockLedger {
+  id            String   @id @default(cuid())
+  itemId        String
+  date          DateTime @default(now())
+  movementType  String
+  referenceType String
+  referenceId   String
+  qtyIn         Decimal  @default(0)
+  qtyOut        Decimal  @default(0)
+  unitRate      Decimal
+  item          Item     @relation(fields: [itemId], references: [id])
+}
+
+model ProductionRun {
+  id             String   @id @default(cuid())
+  date           DateTime @default(now())
+  productId      String
+  expectedOutput Int
+  actualOutput   Int
+  damagedPouches Int
+  cartonsUsed    Int
+  labourCost     Decimal
+  utilityCost    Decimal
+  totalBatchCost Decimal
+  costPerPacket  Decimal
+  notes          String?
+}
+
+model SalesOrder {
+  id         String   @id @default(cuid())
+  date       DateTime @default(now())
+  salesman   String
+  customerId String
+  productId  String
+  quantity   Int
+  unitPrice  Decimal
+  status     String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  invoice    Invoice?
+}
+
+model Invoice {
+  id            String     @id @default(cuid())
+  invoiceNumber String     @unique
+  date          DateTime   @default(now())
+  orderId       String     @unique
+  taxableValue  Decimal
+  cgst          Decimal
+  sgst          Decimal
+  igst          Decimal
+  totalAmount   Decimal
+  dispatched    Boolean    @default(false)
+  order         SalesOrder @relation(fields: [orderId], references: [id])
+  payments      Payment[]
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  date      DateTime @default(now())
+  invoiceId String
+  amount    Decimal
+  mode      String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id])
+}
